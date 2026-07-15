@@ -75,8 +75,8 @@ class TaskController extends Controller
                     new OA\Property(property: 'title', type: 'string', maxLength: 255, example: 'Buy groceries'),
                     new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Milk, eggs, bread'),
                     new OA\Property(property: 'due_date', type: 'string', format: 'date-time', nullable: true, example: '2025-01-20T15:00:00'),
-                    new OA\Property(property: 'status', type: 'string', enum: ['pending', 'completed'], example: 'pending'),
-                    new OA\Property(property: 'priority', type: 'string', enum: ['low', 'medium', 'high'], example: 'high'),
+                    new OA\Property(property: 'status', type: 'string', description: 'Also accepts the assignment\'s Russian labels: "не выполнена" (pending), "выполнена" (completed).', enum: ['pending', 'completed'], example: 'pending'),
+                    new OA\Property(property: 'priority', type: 'string', description: 'Also accepts the assignment\'s Russian labels: "низкий", "средний", "высокий".', enum: ['low', 'medium', 'high'], example: 'high'),
                     new OA\Property(property: 'category', type: 'string', nullable: true, example: 'Work'),
                 ]
             )
@@ -135,8 +135,8 @@ class TaskController extends Controller
                     new OA\Property(property: 'title', type: 'string', maxLength: 255, example: 'Buy groceries and cook dinner'),
                     new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Updated description'),
                     new OA\Property(property: 'due_date', type: 'string', format: 'date-time', nullable: true, example: '2025-01-25T18:00:00'),
-                    new OA\Property(property: 'status', type: 'string', enum: ['pending', 'completed'], example: 'completed'),
-                    new OA\Property(property: 'priority', type: 'string', enum: ['low', 'medium', 'high'], example: 'low'),
+                    new OA\Property(property: 'status', type: 'string', description: 'Also accepts the assignment\'s Russian labels: "не выполнена" (pending), "выполнена" (completed).', enum: ['pending', 'completed'], example: 'completed'),
+                    new OA\Property(property: 'priority', type: 'string', description: 'Also accepts the assignment\'s Russian labels: "низкий", "средний", "высокий".', enum: ['low', 'medium', 'high'], example: 'low'),
                     new OA\Property(property: 'category', type: 'string', nullable: true, example: 'Home'),
                 ]
             )

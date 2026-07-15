@@ -56,6 +56,49 @@ it('rejects an invalid status or priority', function () {
     $response->assertUnprocessable()->assertJsonValidationErrors(['status', 'priority']);
 });
 
+it("accepts the assignment's Russian status and priority labels", function () {
+    $response = $this->postJson('/api/tasks', [
+        'title' => 'Задача1',
+        'status' => 'не выполнена',
+        'priority' => 'высокий',
+    ]);
+
+    $response->assertCreated();
+
+    $this->assertDatabaseHas('tasks', [
+        'id' => $response->json('id'),
+        'status' => TaskStatus::Pending->value,
+        'priority' => TaskPriority::High->value,
+    ]);
+});
+
+it('normalizes Russian labels on update too', function () {
+    $task = Task::factory()->create([
+        'status' => TaskStatus::Pending,
+        'priority' => TaskPriority::Low,
+    ]);
+
+    $response = $this->putJson("/api/tasks/{$task->id}", [
+        'status' => 'выполнена',
+        'priority' => 'средний',
+    ]);
+
+    $response->assertOk();
+
+    $task->refresh();
+    expect($task->status)->toBe(TaskStatus::Completed);
+    expect($task->priority)->toBe(TaskPriority::Medium);
+});
+
+it('still rejects a Russian value that is not a recognized label', function () {
+    $response = $this->postJson('/api/tasks', [
+        'title' => 'Bad Russian label',
+        'status' => 'какой-то мусор',
+    ]);
+
+    $response->assertUnprocessable()->assertJsonValidationErrors('status');
+});
+
 it('lists tasks with pagination metadata', function () {
     Task::factory()->count(20)->create();
 

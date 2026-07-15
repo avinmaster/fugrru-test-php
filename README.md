@@ -1,5 +1,11 @@
 # Task Manager API
 
+[![Tests](https://github.com/avinmaster/fugrru-test-php/actions/workflows/tests.yml/badge.svg)](https://github.com/avinmaster/fugrru-test-php/actions/workflows/tests.yml)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A REST API for managing a personal task list, built with Laravel 12 and MySQL.
 
 This is a test assignment for the [fugr-ru/php](https://github.com/fugr-ru/php) PHP developer
@@ -43,19 +49,26 @@ Endpoints, all under `/api`:
 Full interactive documentation (OpenAPI/Swagger) is served at **`/api/documentation`** once the
 app is running.
 
-### Deliberate deviations from the assignment's example payloads
+### Design notes on the assignment's example payloads
 
-The assignment's example JSON uses Russian free-text values for `status` (`"не выполнена"`) and
-`priority` (`"высокий"`), and has the client send a `create_date` on creation. This API instead:
+The assignment's example JSON uses Russian free-text values for `status` (`"не выполнена"` /
+`"выполнена"`) and `priority` (`"низкий"` / `"средний"` / `"высокий"`), and has the client send a
+`create_date` on creation. This API:
 
-- Uses fixed English enums (`pending`/`completed`, `low`/`medium`/`high`) validated server-side,
-  so invalid values are rejected with a 422 instead of silently accepted as arbitrary strings.
+- Validates `status` and `priority` against fixed enums (`pending`/`completed`,
+  `low`/`medium`/`high`) rather than accepting arbitrary strings, so bad values are rejected with
+  a 422 — but it accepts **both** the assignment's Russian labels and the canonical English values
+  as input (case-insensitive), normalizing either to the English enum before it's stored. See
+  `TaskStatus::fromLabel()` / `TaskPriority::fromLabel()` and
+  `app/Http/Requests/Concerns/NormalizesTaskEnums.php`. Responses always use the English enum
+  value for consistency.
 - Generates `create_date` (`created_at`) on the server; it is not accepted as client input.
 - Treats `PUT /tasks/{id}` as a partial update (only supplied fields are changed), matching the
   assignment's own update example, which sends a subset of fields.
 
 These are standard REST/data-integrity practices and are reflected consistently in the
-validation rules, tests, and Swagger schema.
+validation rules, tests, and Swagger schema (each `status`/`priority` field documents the
+accepted Russian aliases).
 
 ## Requirements
 
@@ -116,9 +129,11 @@ real client would — issuing actual HTTP requests through the Laravel kernel an
 JSON responses and database state — rather than testing controllers or the model in isolation.
 
 Coverage includes: creating a task (with and without optional fields), validation failures
-(missing title, invalid enum values), paginated listing with correct `meta`, search by title,
-sorting by due date, 404 handling for a missing task, partial updates (verifying untouched fields
-are preserved), rejecting an update that would blank a required field, and deletion.
+(missing title, invalid enum values), accepting the assignment's Russian `status`/`priority`
+labels on both create and update (and still rejecting an unrecognized Russian value), paginated
+listing with correct `meta`, search by title, sorting by due date, 404 handling for a missing
+task, partial updates (verifying untouched fields are preserved), rejecting an update that would
+blank a required field, and deletion.
 
 Tests run against an **in-memory SQLite database** (`phpunit.xml`), not MySQL — this keeps the
 suite fast (the full run takes well under a second) and hermetic (no external service needed),
@@ -145,8 +160,11 @@ directly from the browser.
 ## Project structure
 
 - `app/Models/Task.php` — Eloquent model, casts `status`/`priority` to PHP enums.
-- `app/Enums/` — `TaskStatus`, `TaskPriority` backed enums.
-- `app/Http/Requests/` — `StoreTaskRequest`, `UpdateTaskRequest` (validation).
+- `app/Enums/` — `TaskStatus`, `TaskPriority` backed enums, each with a `fromLabel()` that maps
+  both the canonical English value and the assignment's Russian label to the same case.
+- `app/Http/Requests/` — `StoreTaskRequest`, `UpdateTaskRequest` (validation); both use
+  `Concerns\NormalizesTaskEnums` to run `status`/`priority` through `fromLabel()` before
+  validation.
 - `app/Http/Resources/TaskResource.php` — JSON response shape.
 - `app/Http/Controllers/Api/TaskController.php` — CRUD actions + Swagger (`zircote/swagger-php`
   attributes) for each endpoint.

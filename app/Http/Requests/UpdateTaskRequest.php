@@ -4,11 +4,14 @@ namespace App\Http\Requests;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Http\Requests\Concerns\NormalizesTaskEnums;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateTaskRequest extends FormRequest
 {
+    use NormalizesTaskEnums;
+
     public function authorize(): bool
     {
         return true;
